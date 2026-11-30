@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Final Project Midpoint — City Score — Paul Triana</title>
+
+  <link rel="stylesheet" href="../../../style.css">
+  <script src="../../../theme.js"></script>
+  <style>
+    figure { margin: 1.5rem 0; }
+    figure img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    figcaption { margin-top: 0.5rem; }
+    .open { display: inline-block; margin: 0.5rem 0 1rem; padding: 0.6rem 1.1rem; border-radius: 8px;
+            background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+    .open:hover { color: #fff; opacity: 0.9; }
+    pre { overflow-x: auto; padding: 0.9rem 1rem; border-radius: 8px; background: rgba(127, 127, 127, 0.12); font-size: 0.85rem; }
+    .writeup p { text-align: justify; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="site-name" href="../../../index.html">Paul Triana</a>
+    <nav>
+      <a href="../../../index.html">Home</a>
+      <a href="../../index.html">Projects</a>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="../index.html">&larr; IAT 806</a>
+
+    <h1>Final Project Midpoint — City Score</h1>
+    <p class="tagline">A city map is a score: streets set the rhythm, detected objects play the notes, and editing the map changes the music.</p>
+
+    <a class="open" href="demo/city.html" target="_blank" rel="noopener">Open the demo &rarr;</a>
+
+    <figure>
+      <a href="demo/city.html" target="_blank" rel="noopener"><img src="preview.jpg" alt="City Score: Paris around the Arc de Triomphe with the circular scanner, streets, detected cars and the piano roll"></a>
+      <figcaption>Paris, Place Charles-de-Gaulle, with the Orbit scanner. Press play (or space) and use headphones.</figcaption>
+    </figure>
+
+    <h2>Write-up</h2>
+    <div class="writeup">
+      <p>My project combines music (in its symbolic form) and maps, two things I am a nerd about. I had originally seen Instagram Reels where moving objects in a video would trigger notes, or another where sketching would make notes sound, with the pitch proportional to how high on the canvas the line was. This got me thinking about other ways I could transform unusual data into music. I then thought about maps, and how many different structures and elements exist on maps (especially satellite data) that I can transform into music.</p>
+      <p>The first element I explored was object detection (cars, boats, etc.) that would represent different instruments. I also added region detection (water, land, roads, etc.); the outlines of these regions would also become melodic contours.</p>
+      <p>So this meant that maps could create music. But what about the other way around? I explored using image inpainting models (inspired by Google Earth’s very short-lived generative model) that could ”add” elements to the map. Therefore, if the user wanted to add a new note in the musical score, that would translate to a new object on the map. Furthermore, I could also use a generative model for the music, which would also translate into map inpainting (using a diffusion image model).</p>
+      <p>I ran into multiple issues; the object detection was fairly weak and only detected cars. Furthermore, the cars were often in isolated groups, so the music didn’t sound continuous. The detected regions worked better. The next issue is the open-source satellite imagery. Right now, I am using presets of locations, and not a scrollable map (like Google Earth). This would be the ideal case. Finally, the image inpainting on maps would often create overlaying effects (instead of seamless inpainting) and would also get the scale wrong (a car the size of a building).</p>
+      <p>In terms of the projected direction of this project: I may leave out the generative music model altogether, as it’s now secondary and not crucial to this project. I will work on getting the detection and inpainting to a better quality. The goal, is to have the user edit a joint map/music pair, in either modality, and see how one edit on one modality affects the other.</p>
+    </div>
+
+    <h2>What the demo does</h2>
+    <ul>
+      <li><strong>Three cities.</strong> New York (East Village), Paris (around the Arc de Triomphe) and Barcelona (Eixample), from open aerial imagery at about 20 cm per pixel.</li>
+      <li><strong>Streets &rarr; rhythm.</strong> A playhead sweeps the map. Every place an OpenStreetMap street crosses one of its lanes (the dashed lines) is a drum hit, and main roads are accented. A regular street grid gives a regular beat: with the Orbit scanner, the twelve avenues of the Étoile give an almost even pulse.</li>
+      <li><strong>Detected objects &rarr; notes.</strong> A YOLO model trained on aerial images finds cars (melody), trucks (bass) and other objects such as pools and courts (colour). Height (or distance from the centre) sets the pitch, and each note snaps to the nearest street hit so it stays in time.</li>
+      <li><strong>Regions &rarr; melodic contours.</strong> Parks and water (OpenStreetMap) and trees or open ground (a land-cover model) sing along their top edge, and glow while they play.</li>
+      <li><strong>Styles.</strong> Techno, Ambient, Gamelan and Lo-fi change the tempo, scale, sounds and which streets play which drums, so the same city sounds different.</li>
+      <li><strong>Edit the map.</strong> Add a car, a truck or a pool on the map, or click the piano roll to add a note: it becomes an object where the scanner would play it. Paint draws the objects into the image with Stable Diffusion inpainting (with a gradient mask, so the edit blends in), the detector looks at that spot again, and the music is rebuilt from what it finds. New York has a prepared edit: a short rising phrase of four cars and a truck, painted onto its streets. All five new cars were detected again, so switch <strong>Original / Edited</strong> to hear them join the melody.</li>
+    </ul>
+
+    <h2>How to use it</h2>
+    <ul>
+      <li><strong>Play / stop:</strong> the round button or the space bar.</li>
+      <li><strong>City, style, scanner:</strong> the buttons in the bar at the bottom.</li>
+      <li><strong>Streets, Objects, Regions, Roll:</strong> show or hide each layer.</li>
+      <li><strong>Original / Edited:</strong> before and after a map edit.</li>
+      <li><strong>Edit:</strong> opens the edit panel. Painting needs the models running on your computer (below); without them, the prepared edits still play.</li>
+      <li>Drag to pan, scroll to zoom, double-click to fit the map again.</li>
+    </ul>
+
+    <h2>Live editing: run the models on your computer</h2>
+    <p>
+      Painting runs a diffusion model and a detector, which a static web page can't do. Run them on your own
+      computer and <strong>this page connects to them</strong> (it looks for <code>localhost:8090</code> when it loads).
+      You need Python 3.11, about 3 GB of disk space, and about 1.5 minutes per painted object on a laptop.
+    </p>
+    <ol>
+      <li>Get the code and install the Python packages:
+<pre>git clone https://github.com/DaoTwenty/IAT806-Final-Project.git
+cd IAT806-Final-Project
+python3.11 -m venv detect/.venv
+detect/.venv/bin/pip install -r requirements.txt</pre></li>
+      <li>Start the models (the first start downloads the inpainting model, about 2 GB, and the full-resolution city images):
+<pre>./run-local.sh</pre>
+        Leave it running. It is ready when it prints <code>City Score: http://localhost:8090/web/city.html</code>.</li>
+      <li><a href="demo/city.html" target="_blank" rel="noopener">Open the demo</a> again (or reload it) and click <strong>Edit</strong>: it says
+        <em>Connected to the models on this computer</em>. Pick Car, Truck or Pool, click the map or the piano roll, then <strong>Paint</strong>.</li>
+    </ol>
+    <p>
+      <strong>Browsers.</strong> Chrome and Firefox let this page talk to <code>localhost</code>; Chrome asks once whether the site may
+      access devices on your local network: click <em>Allow</em>. Safari blocks it: use the copy the script serves at
+      <code>http://localhost:8090/web/city.html</code> instead (same page, same features).
+    </p>
+    <p>
+      To only play the demo offline (no painting, no Python packages): <code>python3 -m http.server 8077</code> in the
+      repository folder, then open <code>http://localhost:8077/web/city.html</code>.
+    </p>
+
+    <h2>Issues and next steps</h2>
+    <ul>
+      <li><strong>Detection depends on the place.</strong> 1,349 objects in the East Village, but 103 in Paris and 45 in Barcelona, where street trees hide most cars.</li>
+      <li><strong>Painted objects are not always found again.</strong> The same prepared edit in Paris landed on rooftops and trees and barely changed the image; in Barcelona the cars were painted but scored below the detector's threshold. Only New York's edit is published for now.</li>
+      <li><strong>Painting follows its surroundings.</strong> On tree-lined streets, the first prompts painted more trees instead of cars. A more specific prompt and a negative prompt ("trees, foliage") fixed it in the cases I tried, but not every painted object is detected again.</li>
+      <li><strong>Speed.</strong> About 1.5 minutes per object on a laptop. Fine for a demo, too slow for playing live.</li>
+      <li><strong>Next:</strong> better detection and inpainting quality, regions you can paint (a park, a pond), and a map you can move around instead of presets.</li>
+    </ul>
+
+    <h2>Code and credits</h2>
+    <p>
+      Code: <a href="https://github.com/DaoTwenty/IAT806-Final-Project">github.com/DaoTwenty/IAT806-Final-Project</a> (the README has every step to rebuild the data).
+    </p>
+    <p>
+      Imagery: NYS ITS Geospatial Services (New York), IGN BD ORTHO, Licence Ouverte 2.0 (Paris), Institut Cartogràfic i Geològic de Catalunya, CC-BY 4.0 (Barcelona).
+      Streets and parks: &copy; OpenStreetMap contributors. Objects: YOLO11-OBB trained on DOTA. Land cover: SegFormer trained on LoveDA.
+      Map edits: Stable Diffusion 1.5 inpainting.
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to IAT 806</a></p>
+  </footer>
+
+</body>
+</html>
