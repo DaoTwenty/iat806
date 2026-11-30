@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Knock Twice</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <h1>Knock Twice</h1>
+
+    <div id="sketch"></div>
+
+    <select id="provider">
+      <option value="Openrouter">Openrouter</option>
+      <option value="Ollama">Ollama</option>
+      <option value="WebLLM">WebLLM</option>
+    </select>
+
+    <!-- Only for OpenRouter. Paste your key here. Never type it into your code: this site is on GitHub. -->
+    <input id="key" type="password" placeholder="OpenRouter API key (sk-or-...)" />
+
+    <input id="question" placeholder="Ask a yes/no question..." />
+    <button id="ask">Ask</button>
+
+    <!-- WebLLM writes its model-download progress here on first use -->
+    <pre id="output"></pre>
+
+    <section id="writeup">
+      <h2>About this app</h2>
+
+      <p>
+        How to play: the monster behind the door has a secret, ask it yes or no questions.
+        It responds with one knock for no and two for yes. If it doesn't answer, your question
+        was ill-posed. Be careful, you get a limited number of questions.
+      </p>
+
+      <p>
+        <b>Backend / model:</b> played mainly through <b>Ollama</b>, running
+        <code>qwen2.5:7b</code> locally. The dropdown above also supports the
+        other two backends from the lab, each with its own model:
+      </p>
+      <ul>
+        <li><b>Ollama</b> - <code>qwen2.5:7b</code> (runs on your own computer, no key, no download for the player)</li>
+        <li><b>OpenRouter</b> - <code>google/gemma-4-31b-it:free</code> (needs your own API key pasted in the box above)</li>
+        <li><b>WebLLM</b> - <code>Llama-3.2-3B-Instruct-q4f16_1-MLC</code> (runs in the browser, no key, ~2GB download the first time)</li>
+      </ul>
+
+      <p><b>Prompt</b> (sent once per question, with <code>${...}</code> filled in by the code):</p>
+      <pre>You are a thing that can only answer by knocking, through a door.
+This is secretly true about you: "${this.secret.text}"
+Someone just asked: "${question}"
+
+If this is a proper yes/no question, answer honestly based on the truth
+above: say yes if the truth confirms it, and say no if the truth
+contradicts it OR simply doesn't involve it at all (a truth about hunger
+means "is it cold?" is answered no, not "can't say" - the truth not
+mentioning something is itself a no).
+Only refuse to answer if the question itself isn't a yes/no question at
+all (it's open-ended, asks you to do something, or is nonsense).
+
+Reply with exactly one word: TWO (yes), ONE (no), or NONE (can't be
+answered yes/no). Nothing else.</pre>
+
+      <p>
+        <b>Reflection:</b> The biggest effect was the model size, around 1 billion
+        parameters the model always answered TWO, so i had to increase the model
+        sizes to a few billion. I thought that having a simple one word response 
+        would make smaller models capable... Secondly, WebLLM is much faster than 
+        Ollama (on a m5 Mac Mini) once the model weights are already downloaded. 
+        I tried openrouter which was pretty fast due to them being cloud models.
+        I did have to set the temperature to 0, to increase consitency and because 
+        diversity of generated tokens was not something I wanted.
+      </p>
+    </section>
+
+    <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
+
+    <script src="button.js" defer></script>
+    <script src="menu.js" defer></script>
+    <script src="gameover.js" defer></script>
+    <script src="monster.js" defer></script>
+    <script type="module" src="model.js"></script>
+    <script src="game.js" defer></script>
+    <script src="main.js" defer></script>
+  </body>
+</html>
