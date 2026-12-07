@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Lab 10 — Designing for Change — Paul Triana</title>
+  <title>Lab 10 — Smelly Creatures — Paul Triana</title>
 
   <!-- Three folders deep, so three levels up to the stylesheet -->
   <link rel="stylesheet" href="../../../style.css">
@@ -12,8 +12,9 @@
   <!-- p5.js, version 2.3.3. Every sketch page needs this line. -->
   <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
 
-  <!-- Your code. Keep these lines last. personalities.js has to come before sketch.js -->
+  <!-- Your code. Keep these lines last. sketch.js has to come after the other two -->
   <script src="personalities.js"></script>
+  <script src="poop.js"></script>
   <script src="sketch.js"></script>
 </head>
 <body>
@@ -29,16 +30,30 @@
   <main>
     <a class="back" href="../index.html">&larr; IAT 806</a>
 
-    <h1>Lab 10 — Designing for Change</h1>
+    <h1>Lab 10 — Smelly Creatures</h1>
 
     <!-- The canvas p5 creates gets placed right here. -->
     <div id="sketch-holder"></div>
 
     <h2>Notes</h2>
-    <!-- EDIT ME: describe the two new behaviours and which idea each one uses -->
     <p>
-      Work in progress: the in-class creature sketch, about to get two new behaviours.
+      Move the mouse near the creatures and they chase it. Click near them to scare them.
     </p>
+    <ul>
+      <li>
+        <strong>Farting and pooping (state):</strong> wandering creatures sometimes
+        stop to fart. Some also poop, and the poop stays on the ground for a while.
+      </li>
+      <li>
+        <strong>Running from the smell (target):</strong> when a fart or a poop is
+        close by, it becomes the target instead of the mouse. The creatures turn
+        green and run from the closest one.
+      </li>
+      <li>
+        <strong>HighFiber (personality):</strong> the big blue ones. They chase slowly,
+        fart more often with a bigger cloud, and are the only ones that poop.
+      </li>
+    </ul>
 
     <p>
       Source code: <a href="https://github.com/DaoTwenty/IAT806-Lab10">github.com/DaoTwenty/IAT806-Lab10</a>

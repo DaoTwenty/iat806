@@ -17,12 +17,23 @@ const STATES = {
   wandering: "wandering",
   chasing: "chasing",
   fleeing: "fleeing",
+  // STATE: my new states
+  farting: "farting",
+  pooping: "pooping",
+  disgusted: "disgusted"
 };
 
+const FART_GREEN = "#264e0f5f";
+
 let creatures = [];
+let poops = [];
 let enemy;
 
 function setup() {
+
+  angleMode(RADIANS);
+  ellipseMode(CENTER);
+
   let canvas = createCanvas(600, 400);
   canvas.parent("sketch-holder"); // put the canvas inside <div id="sketch-holder">
 
@@ -37,13 +48,54 @@ function setup() {
 function draw() {
   background(240);
 
+  // remove poops past their lifetime
+  poops = poops.filter(
+    (p) => !p.should_dissapear()
+  );
+
+  // show remaining poops
+  for (let p of poops) {
+    p.show();
+  }
+
   // what do the creatures react to? Pick one:
   let target = { x: mouseX, y: mouseY }; // the mouse
   // let target = { x: enemy.x, y: enemy.y }; // the red ball
 
   for (let c of creatures) {
-    c.update(target);
-    c.show(target);
+    let final_target = target;
+
+    // TARGET: creatures don't only react to the mouse anymore,
+    // if there is a fart or a poop close by, that becomes the target and they run from it
+
+    // check who is farting close by
+    let stinkers = creatures.filter(
+      (other) => 
+        other != c && 
+        other.state == STATES.farting && 
+        dist(c.x, c.y, other.x, other.y) < 2 * other.personality.fart_radius
+    );
+
+    // same for the poops on the ground
+    let smelly_poops = poops.filter(
+      (p) =>  
+        dist(c.x, c.y, p.x, p.y) < 2 * p.size
+    );
+
+    // we only run from the closest one
+    let yuck = [...stinkers, ...smelly_poops].sort(
+      (a, b) => dist(c.x, c.y, a.x, a.y) - dist(c.x, c.y, b.x, b.y)
+    )[0];
+
+    if (yuck && c.state != STATES.farting && c.state != STATES.pooping) {
+      final_target = {x: yuck.x, y: yuck.y};
+      c.state = STATES.disgusted;
+    } else if (c.state === STATES.disgusted) {
+      c.state = STATES.wandering;
+    }
+
+    c.update(final_target);
+    c.show(final_target);
   }
 
   // the red ball. Uncomment to see it.
@@ -70,6 +122,9 @@ class Creature {
     this.y = y;
     this.personality = personality; // a Brave, a Timid, ... from personalities.js
     this.state = STATES.wandering;
+    this.fart_start = -1;
+    this.poop_start = -1;
+    this.angle = 0;
   }
 
   update(target) {
@@ -80,6 +135,13 @@ class Creature {
         this.wander();
         if (d < 100) {
           this.state = STATES.chasing;
+        } else if (Math.random() < this.personality.fart_prob) {
+          // randomly fart at a certain percentage
+          this.state = STATES.farting;
+          this.fart_start = millis();
+        } else if (Math.random() < this.personality.poop_prob) {
+          this.state = STATES.pooping;
+          this.poop_start = millis();
         }
         break;
 
@@ -96,11 +158,41 @@ class Creature {
           this.state = STATES.wandering;
         }
         break;
+
+      // STATE: disgusted, they turn green and run from the smell
+      // draw() puts them in and out of this state
+      case STATES.disgusted:
+        this.personality.flee(this, target);
+        break;
+
+      // STATE: farting, happens randomly when wandering
+      // they stop, fart for a few seconds, then go back to wandering
+      case STATES.farting:
+        if (this.fart_start < 0) {
+          this.fart_start = millis();
+        }
+        else if (millis() - this.fart_start > 1000 * this.personality.fart_dur) {
+          this.state = STATES.wandering;
+        }
+        break;
+
+      // STATE: pooping, same idea but only HighFiber can do it
+      // the poop stays on the ground after they leave
+      case STATES.pooping:
+        // after poop duration, we drop the poop
+        if (millis() - this.poop_start > 1000 * POOP_DURATION) {
+          poops.push(new Poop(this.x, this.y, this.personality.size / 2));
+          this.state = STATES.wandering;
+        }
+        break;
+      
     }
 
     // stay on the canvas
     this.x = constrain(this.x, 15, width - 15);
     this.y = constrain(this.y, 15, height - 15);
+
+    this.angle = atan2(target.y - this.y, target.x - this.x);
   }
 
   // jitter around
@@ -114,17 +206,73 @@ class Creature {
     strokeWeight(1);
     if (this.state === STATES.fleeing) {
       fill(255, 90, 90);
+    } else if (this.state === STATES.farting) {
+      fill(this.personality.fart_color);
+    } else if (this.state === STATES.disgusted) {
+      fill(this.personality.disgust_color);
     } else {
       fill(this.personality.color);
     }
-    circle(this.x, this.y, 30);
+
+    push();
+
+    translate(this.x, this.y);
+
+    circle(0, 0, this.personality.size);
+    rotate(this.angle);
+
+    // if farting draw behind and cloud
+    if (this.state === STATES.farting) {
+
+      // right cheeck
+      push();
+      rotate(Math.PI/8);
+      translate(-this.personality.size/2, 0);
+      circle(0, 0, this.personality.size/3);
+      pop();
+
+      // left cheeck
+      push();
+      rotate(-Math.PI/8);
+      translate(-this.personality.size/2, 0);
+      circle(0, 0, this.personality.size/3);
+      pop();
+
+      // draw cloud
+      push();
+      fill(FART_GREEN);
+      noStroke();
+      translate(-this.personality.size/2, 0);
+      circle(
+        0, 
+        0,
+        // Fart grows then shrinks back to zero for the duration of the fart
+        this.personality.fart_radius * sin(Math.PI * (millis() - this.fart_start)/(1000 * this.personality.fart_dur))
+      );
+      pop();
+    }
 
     // the eye looks at the target
-    let angle = atan2(target.y - this.y, target.x - this.x);
     fill(255);
-    circle(this.x + cos(angle) * 6, this.y + sin(angle) * 6, 12);
+    // Draw eye, squint if farting or pooping
+    push();
+    translate(this.personality.size/5, 0);
+    if (this.state === STATES.farting || this.state === STATES.pooping) {
+      translate(this.personality.size/15, 0);
+      ellipse(0, 0, this.personality.size/4, this.personality.size/2.5);
+    } else {
+      circle(0, 0, this.personality.size/2.5);
+    }
+    pop();
     fill(0);
-    circle(this.x + cos(angle) * 8, this.y + sin(angle) * 8, 5);
+
+    push();
+    translate(this.personality.size/3.75, 0);
+    circle(0, 0, this.personality.size/6);
+    pop();
+
+    pop();
+
   }
 }
 
