@@ -42,7 +42,7 @@ let poops = [];
 let plants = [];
 let beans = [];
 let sparks = [];
-let gas, gasView, sound, orchestra;
+let gas, gasView, sound, orchestra, orchestraButton;
 let layer; // the creatures are drawn here first, so the night can darken them
 let night = 0;
 let wantNight = false;
@@ -145,6 +145,10 @@ function draw() {
 
   if (orchestra.update(sound)) finale();
   sound.mood(night, orchestra.playing);
+  if (orchestraButton) {
+    orchestraButton.textContent = orchestra.playing ? "stop orchestra (o)" : "orchestra (o)";
+    orchestraButton.style.background = orchestra.playing ? "#a3302a" : "#2c3a1c";
+  }
 
   paint(ctx, mouse);
 }
@@ -215,6 +219,7 @@ class Creature {
     this.squash = 0;
     this.squashSpeed = 0;
     this.soot = 0;
+    this.sick = 0;
     this.bloat = 0;
     this.scale = 1;
     this.state = STATES.wandering;
@@ -419,6 +424,7 @@ class Creature {
       this.enter(STATES.flying);
     }
     this.soot = Math.max(0, this.soot - 0.0022);
+    this.sick += ((this.state === STATES.disgusted ? 1 : 0) - this.sick) * 0.08;
 
     const air = this.z > 0 && this.state !== STATES.rocket;
     if (air) {
@@ -552,10 +558,9 @@ class Creature {
     return (frameCount + this.seed * 7) % 210 < 7 ? 1 : 0;
   }
 
-  tint() {
-    if (this.soot > 0.25) return "soot";
-    if (this.state === STATES.disgusted) return "sick";
-    return "";
+  // how green and how burnt they look, from 0 to 1. both fade in and out
+  tints() {
+    return { sick: this.sick, soot: constrain((this.soot - 0.6) / 0.25, 0, 1) };
   }
 
   show(ctx) {
@@ -567,7 +572,6 @@ class Creature {
     const dir = ((turn % DIRECTIONS) + DIRECTIONS) % DIRECTIONS;
     const s = (this.size / 0.6) * this.scale;
     const q = constrain(this.squash, -0.35, 0.35);
-    const pic = sprite(this.personality.sprite, this.mood(), dir, this.tint());
     ctx.save();
     ctx.translate(this.x + strain, this.y - this.z - bob);
     if (this.spin) {
@@ -576,7 +580,17 @@ class Creature {
       ctx.translate(0, this.size * 0.45);
     }
     ctx.scale(1 + q, 1 - q);
-    ctx.drawImage(pic.img, pic.x, pic.y, pic.s, pic.s, -s / 2, -s * 0.735, s, s);
+    const mood = this.mood();
+    const put = (tint) => {
+      const pic = sprite(this.personality.sprite, mood, dir, tint);
+      ctx.drawImage(pic.img, pic.x, pic.y, pic.s, pic.s, -s / 2, -s * 0.735, s, s);
+    };
+    put("");
+    for (const [tint, amount] of Object.entries(this.tints())) {
+      if (amount < 0.03) continue;
+      ctx.globalAlpha = amount;
+      put(tint);
+    }
     ctx.restore();
   }
 }
@@ -637,11 +651,15 @@ function sprite(kind, mood, dir, tint) {
     put();
     if (tint === "sick") {
       g.globalCompositeOperation = "color";
-      g.fillStyle = "rgba(95,170,40,0.78)";
+      g.fillStyle = "rgba(120,190,50,0.72)";
+      g.fillRect(0, 0, 180, 180);
+      // dark fur turns grey without this
+      g.globalCompositeOperation = "screen";
+      g.fillStyle = "rgb(30,58,8)";
       g.fillRect(0, 0, 180, 180);
     } else {
       g.globalCompositeOperation = "multiply";
-      g.fillStyle = "rgb(98,86,80)";
+      g.fillStyle = "rgb(150,138,130)";
       g.fillRect(0, 0, 180, 180);
     }
     g.globalCompositeOperation = "destination-in";
@@ -707,7 +725,7 @@ function paint(ctx, mouse) {
   for (const p of poops) p.showFlies(g);
   if (dark) {
     g.globalCompositeOperation = "source-atop";
-    g.fillStyle = `rgba(10,18,52,${0.62 * night})`;
+    g.fillStyle = `rgba(10,18,52,${0.36 * night})`;
     g.fillRect(0, 0, W, H);
     g.globalCompositeOperation = "source-over";
     ctx.drawImage(layer, 0, 0, W, H);
@@ -908,6 +926,7 @@ function reroll() {
 
 function keyPressed(event) {
   if (!started || event?.metaKey || event?.ctrlKey || event?.altKey) return;
+  if (key === "Escape" && orchestra.playing) return orchestra.stop();
   // the space bar on a focused button already clicks it
   if (event?.target?.closest?.("button, input, textarea, a")) return;
   const action = ACTIONS[key.toLowerCase()];
@@ -948,6 +967,7 @@ function buttons(holder) {
       run();
       b.blur();
     });
+    if (k === "o") orchestraButton = b;
     row.append(b);
   }
   holder.append(row);
