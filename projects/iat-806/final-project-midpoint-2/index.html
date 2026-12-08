@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Final Project Midpoint 2 — Map to Music — Paul Triana</title>
+
+  <link rel="stylesheet" href="../../../style.css">
+  <script src="../../../theme.js"></script>
+  <style>
+    figure { margin: 1.5rem 0; }
+    figure img { width: 100%; height: auto; border-radius: 8px; display: block; }
+    figcaption { margin-top: 0.5rem; }
+    .open { display: inline-block; margin: 0.5rem 0 1rem; padding: 0.6rem 1.1rem; border-radius: 8px;
+            background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+    .open:hover { color: #fff; opacity: 0.9; }
+    pre { overflow-x: auto; padding: 0.9rem 1rem; border-radius: 8px; background: rgba(127, 127, 127, 0.12); font-size: 0.85rem; }
+    .writeup p { text-align: justify; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="site-name" href="../../../index.html">Paul Triana</a>
+    <nav>
+      <a href="../../../index.html">Home</a>
+      <a href="../../index.html">Projects</a>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="../index.html">&larr; IAT 806</a>
+
+    <h1>Final Project Midpoint 2 — Map to Music</h1>
+    <p class="tagline">Explore the whole planet from above and listen to it: the land makes the soundscape, and what you can see on it plays the notes.</p>
+
+    <p><em>This prototype was brainstormed and built with AI to test the idea. It is not what the final project will be.</em></p>
+
+    <a class="open" href="demo/index.html" target="_blank" rel="noopener">Open the prototype &rarr;</a>
+
+    <figure>
+      <a href="demo/index.html#12.6/37.82/-100.85" target="_blank" rel="noopener"><img src="preview.jpg" alt="Satellite view of round irrigated fields in Kansas; a soft band of light crosses the map, and two fields and a road glow"></a>
+      <figcaption>Round farms in Kansas. As the light crosses the map, the fields and roads it touches glow and sound.</figcaption>
+    </figure>
+
+    <p>
+      Click the map to start the sound (headphones help), drag to move, scroll to zoom. <strong>H</strong> shows or hides the menus.
+      Places to try: <a href="demo/index.html#12.6/37.82/-100.85" target="_blank" rel="noopener">Kansas farms</a>, <a href="demo/index.html#7.5/40.2/-86.2" target="_blank" rel="noopener">Midwest cities from high up</a>,
+      <a href="demo/index.html#10/-39.3/174.06" target="_blank" rel="noopener">a volcano in New Zealand</a>, <a href="demo/index.html#12/48.86/2.34" target="_blank" rel="noopener">Paris</a>.
+    </p>
+
+    <h2>Where it is</h2>
+    <ul>
+      <li><strong>A map of the whole world</strong> that you can move and zoom, from satellite imagery.</li>
+      <li><strong>The land is the soundscape.</strong> Water, forest, cities, height, cold and distance from the ground set the drones, textures and tempo, and they blend as you move.</li>
+      <li><strong>What you see is the notes.</strong> A road or river is a phrase that follows its path, so one that climbs on the screen climbs in pitch. A lake, a round field or a city is a single note.</li>
+    </ul>
+
+    <h2>What changed since the <a href="../final-project-midpoint/index.html">first midpoint</a></h2>
+    <ul>
+      <li>The whole planet instead of three preset cities.</li>
+      <li>An ambient soundscape instead of a drum and melody sequencer. The sound is made in Pure Data and runs in the browser with WebPd, so there is nothing to install.</li>
+      <li>Notes come from shapes, roads and rivers instead of detected cars.</li>
+      <li>This version has no map editing with inpainting.</li>
+      <li>A calmer look: clouds cover what has not loaded yet, and things only glow while they sound.</li>
+    </ul>
+
+    <h2>Difficulties</h2>
+    <ul>
+      <li><strong>Map data is not what you see.</strong> A national park often looks just like the land around it, so a note there makes no sense to the viewer. Each shape or line is now checked against the satellite image first. It still sometimes picks something that is not obvious.</li>
+      <li><strong>Some of the clearest things are not in the map data,</strong> like round farms. They are found in the image itself, but not all of them.</li>
+      <li><strong>Balancing the sound.</strong> It went from too chaotic to too empty, with too much noise in between. Finding the right density is still by ear.</li>
+      <li><strong>Sounds that fit the place.</strong> Birds were singing from space and in the Australian desert; sounds now depend on height and land.</li>
+      <li><strong>Speed.</strong> Reading a new place can take up to a quarter of a second, so a note may come late. Only tested in Chrome so far.</li>
+    </ul>
+
+    <h2>Code and credits</h2>
+    <p>
+      Code: <a href="https://github.com/DaoTwenty/iat806/tree/main/projects/iat-806/final-project-midpoint-2/demo">this prototype</a>.
+      Imagery: <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
+      Land cover: &copy; ESA WorldCover project 2021, CC BY 4.0; Impact Observatory, Microsoft and Esri, CC BY 4.0.
+      Roads, rivers and places: &copy; OpenStreetMap contributors, tiles by OpenFreeMap. Elevation: AWS Terrain Tiles.
+      Made with p5.js, Pure Data and WebPd.
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to IAT 806</a></p>
+  </footer>
+
+</body>
+</html>
