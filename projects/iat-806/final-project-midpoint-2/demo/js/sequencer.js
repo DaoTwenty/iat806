@@ -64,6 +64,7 @@ export function makeSequencer(layers, options, send) {
     get step() { return st.step; },
     get sweep() { return st.sweep; },
     get seen() { return st.seen; },
+    get sc() { return st.sc; },
     pitch: (p) => st.plan.pitch(p),
     get recent() { return st.recent; },
     get outputs() { return st.outputs; },

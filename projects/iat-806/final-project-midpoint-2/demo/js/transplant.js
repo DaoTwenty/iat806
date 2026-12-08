@@ -40,7 +40,7 @@ export async function addThing(layers, view, spot, seen, notes) {
       const b = boxOf(ref.loop), k = Math.min(at.w / (b[2] - b[0]), at.maxH / (b[3] - b[1])), flip = kind !== 'bare' && Math.random() < 0.5;
       const put = await copy(layers.imagery, ref, b, k, flip, at, kind, px);
       if (!put) continue;
-      const e = addEdit({ type: 'add', kind: kind === 'island' ? ref.kind : kind, island: kind === 'island', city: kind === 'town', box: put.box, loop: put.loop, from: ref.place || '' }, put.canvas, false);
+      const e = addEdit({ type: 'add', kind: kind === 'island' ? ref.kind : kind, island: kind === 'island', city: kind === 'town', box: put.box, loop: put.loop, group: spot.group, from: ref.place || '' }, put.canvas, false);
       if (shapeStands(put.loop, seen.color, px, e.city).stands > 0) { keepEdit(e); return { ...e, word: WORDS[kind] }; }
       removeEdit(e.id);
     }

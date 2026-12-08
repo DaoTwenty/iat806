@@ -55,6 +55,7 @@
       <li><strong>The land is the soundscape.</strong> Water, forest, cities, height, cold and distance from the ground set the drones, textures and tempo, and they blend as you move.</li>
       <li><strong>What you see is the notes.</strong> A road or river is a phrase that follows its path, so one that climbs on the screen climbs in pitch. A lake, a round field or a city is a single note.</li>
       <li><strong>The notes change the map.</strong> Press <strong>Edit notes</strong>. Click to add a note, and something that plays it appears on the map, like a lake, an island or a round field. Draw a line, and it becomes a road or a river. Delete a note, and what played it is erased from the land. Undo, or restore the map, at any time.</li>
+      <li><strong>A model composes with you.</strong> Add two or three notes and press <strong>Continue</strong>. A small generative model (ImprovRNN, from Magenta) continues the melody in the map's key, and new islands, fields or towns appear to play its answer. It runs in the browser.</li>
     </ul>
 
     <h2>What changed since the <a href="../final-project-midpoint/index.html">first midpoint</a></h2>
@@ -74,6 +75,7 @@
       <li><strong>Sounds that fit the place.</strong> Birds were singing from space and in the Australian desert; sounds now depend on height and land.</li>
       <li><strong>Speed.</strong> Reading a new place can take up to a quarter of a second, so a note may come late. Only tested in Chrome so far.</li>
       <li><strong>Inpainting without a prompt.</strong> The models that run in a browser only continue what is around a hole, so they cannot add a lake. That is why new things are copied instead. The first erase downloads about 33 MB and each one takes a few seconds; a long river leaves smudges, and coasts cannot be erased.</li>
+      <li><strong>A small music model.</strong> ImprovRNN was the quickest to run in a browser, but it writes one simple melody at a time and can get stuck on one note. When that happens, it is asked again.</li>
     </ul>
 
     <h2>Code and credits</h2>
@@ -82,7 +84,7 @@
       Imagery: <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
       Land cover: &copy; ESA WorldCover project 2021, CC BY 4.0; Impact Observatory, Microsoft and Esri, CC BY 4.0.
       Roads, rivers and places: &copy; OpenStreetMap contributors, tiles by OpenFreeMap. Elevation: AWS Terrain Tiles.
-      Erasing: <a href="https://github.com/Picsart-AI-Research/MI-GAN">MI-GAN</a> by Picsart AI Research, with ONNX Runtime Web.
+      Erasing: <a href="https://github.com/Picsart-AI-Research/MI-GAN">MI-GAN</a> by Picsart AI Research, with ONNX Runtime Web. Melodies: ImprovRNN, with <a href="https://github.com/magenta/magenta-js">Magenta.js</a> by Google.
       Made with p5.js, Pure Data and WebPd.
     </p>
   </main>

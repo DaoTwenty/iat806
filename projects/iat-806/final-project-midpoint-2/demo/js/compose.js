@@ -1,6 +1,7 @@
 // The note editor: a strip as wide as the map, so every note is right under the thing that plays it.
 //   click, or drag sideways     a new note, as long as you drag: something appears on the map that plays it
 //   draw a line up or down      a phrase: a road or a river
+//   Continue                    a small model goes on from your notes, and the map makes room for its answer (melody.js)
 //   click a note                select it (its thing glows); Delete takes it off the map
 // While the map changes, a cloud passes over the place.
 
@@ -8,6 +9,7 @@ import { STREAMS, P } from './notes.js';
 import { noteName } from './global.js';
 import { addThing, addLine, kindsFor, WORDS } from './transplant.js';
 import { eraseNote } from './erase.js';
+import { continueNotes } from './melody.js';
 import { edits, removeEdit, clearEdits } from './edits.js';
 import { puffs } from './clouds.js';
 
@@ -17,11 +19,11 @@ const called = (n) => n.name || (fixed(n) ? (n.stream === 'flow' ? 'a coast' : '
 export function makeCompose(layers, seq, getView) {
   const win = document.createElement('section');
   win.id = 'composeWin';
-  win.innerHTML = `<div class="cbar"><span class="csay" role="status"></span><button data-a="delete">Delete note</button><button data-a="undo">Undo</button><button data-a="restore">Restore the map</button></div><canvas class="croll"></canvas>`;
+  win.innerHTML = `<div class="cbar"><span class="csay" role="status"></span><button data-a="continue" title="A small model continues your notes, and the map changes to play them">Continue</button><button data-a="delete">Delete note</button><button data-a="undo">Undo</button><button data-a="restore">Restore the map</button></div><canvas class="croll"></canvas>`;
   document.body.append(win);
   const roll = win.querySelector('canvas'), ctx = roll.getContext('2d'), say = win.querySelector('.csay'), btn = (a) => win.querySelector(`[data-a=${a}]`);
   const HELP = 'Click to add a note. Draw a line for a road or a river. Click a note to select it.';
-  let chosen = null, drag = null, hover = null, busy = 0, sayUntil = 0, sure = 0, waiting = [];
+  let chosen = null, drag = null, hover = null, busy = 0, thinking = false, sayUntil = 0, sure = 0, waiting = [];
 
   const tell = (text, ms = 6000) => { say.textContent = text; sayUntil = performance.now() + ms; };
   const size = () => ({ w: roll.clientWidth, h: roll.clientHeight });
@@ -65,6 +67,41 @@ export function makeCompose(layers, seq, getView) {
       const e = await addThing(layers, g.view, { ...s, t: s.part }, seen, notes).finally(() => { waiting = waiting.filter((x) => x !== s); });
       return e ? `${name} is now ${e.word}${e.from ? `, from ${e.from}` : ', copied from this view'}.` : `Nothing that could play ${name} fits there.`;
     });
+  }
+  // the model's answer: its notes show first, then the things that play them arrive one by one
+  async function goOn() {
+    if (thinking || !seq.plan) return;
+    const g = grid(), where = g.view.toHash(), seen = seq.seen, notes = seq.plan.notes, group = Date.now();
+    if (g.s.kind === 'orbit') { tell('Adding notes needs the linear sweep (in Sound).'); return; }
+    thinking = true;
+    tell('Thinking of what comes next…', 600000);
+    let ghosts = [];
+    try {
+      const taken = notes.filter((n) => n.src).map((n) => n.src), put = [];
+      for (const n of await continueNotes(seq.plan, seq.sc)) {
+        // on something already there? then the same note an octave away, if that is free
+        const at = (p) => { const v = 1 - (p + 0.5) / P; return { ...spot(g, [n.t, v], [n.t + n.dur, v]), free: true, group }; };
+        const free = (s) => { const l = s.t / g.T, r = l + s.w / g.s.w, y = 1 - (s.p + 0.5) / P, h = Math.min(s.w, s.maxH) / g.s.h / 2; return !taken.some((o) => l < o.right && r > o.left && y - h < o.bottom && y + h > o.top); };
+        const all = [n.p, n.p + 5, n.p - 5].filter((p) => p >= 0 && p < P).map(at), s = all.find(free) || all[0], y = 1 - (s.p + 0.5) / P, h = Math.min(s.w, s.maxH) / g.s.h / 2;
+        taken.push({ left: s.t / g.T, right: s.t / g.T + s.w / g.s.w, top: y - h, bottom: y + h });
+        put.push(s);
+      }
+      if (!put.length) { tell('The model had nothing to add. Try again.'); return; }
+      ghosts = put;
+      waiting.push(...put);
+      tell(`It answers with ${put.map((s) => noteName(seq.pitch(s.p))).join(', ')}…`, 600000);
+      const made = await Promise.all(put.map((s, i) => new Promise((r) => setTimeout(r, 300 + i * 600)).then(() => {
+        if (g.view.toHash() !== where) return null;              // you moved on
+        const cloud = { at: [s.x0 + s.w / 2, s.y], r: s.w / 2, on: true, c: 0 };
+        puffs.push(cloud);
+        return new Promise((r) => setTimeout(r, 700)).then(() => (g.view.toHash() === where ? addThing(layers, g.view, { ...s, t: s.part }, seen, notes) : null)).catch((err) => { console.error(err); return null; })
+          .finally(() => { cloud.on = false; waiting = waiting.filter((x) => x !== s); });
+      })));
+      const many = {};
+      for (const e of made) if (e) many[e.word] = (many[e.word] || 0) + 1;
+      const words = Object.entries(many).map(([w, n]) => (n > 1 && /^an? /.test(w) ? `${n} ${w.replace(/^an? /, '')}s` : w));
+      tell(words.length ? `It continued with ${words.join(' and ')}.` : 'Nothing that could play its answer fits there. Try again.', 10000);
+    } catch (err) { console.error(err); tell(`That didn't work: ${err.message}.`, 9000); } finally { thinking = false; waiting = waiting.filter((x) => !ghosts.includes(x)); }
   }
   function addPhrase(g, pts) {
     const seen = seq.seen, notes = seq.plan.notes, path = pts.map(([t, v]) => world(g, t, (1 - v) * P - 0.5));
@@ -111,6 +148,7 @@ export function makeCompose(layers, seq, getView) {
     const a = e.target.dataset?.a;
     if (a) e.target.blur();
     if (a === 'delete' && chosen) remove(chosen);
+    if (a === 'continue') goOn();
     if (a === 'undo') undo();
     if (a === 'restore' && edits.length) { if (performance.now() - sure < 4000) { clearEdits(); sure = 0; tell('The map is as it was.'); } else { sure = performance.now(); tell(`Click again to remove all ${edits.length} changes.`, 4000); } }
   });
@@ -152,6 +190,7 @@ export function makeCompose(layers, seq, getView) {
         else if (now > sayUntil) say.textContent = `${noteName(n.pitch)}: ${called(n)}`;
         roll.style.cursor = n ? 'pointer' : 'crosshair';
       } else if (now > sayUntil) say.textContent = HELP;
+      btn('continue').disabled = thinking;
       btn('delete').disabled = !chosen || fixed(chosen);
       btn('undo').disabled = btn('restore').disabled = !edits.length;
     },
