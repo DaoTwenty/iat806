@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lab 10 — Smelly Creatures (vibe coded) — Paul Triana</title>
+
+  <!-- Three folders deep, so three levels up to the stylesheet -->
+  <link rel="stylesheet" href="../../../style.css">
+  <script src="../../../theme.js"></script>
+
+  <!-- p5.js, version 2.3.3. Every sketch page needs this line. -->
+  <script src="https://cdn.jsdelivr.net/npm/p5@2.3.3/lib/p5.min.js"></script>
+
+  <style>
+    /* the canvas is wider than the text */
+    #sketch-holder {
+      width: min(1200px, 94vw);
+      margin-left: 50%;
+      transform: translateX(-50%);
+    }
+  </style>
+
+  <!-- sketch.js has to come last -->
+  <script src="personalities.js"></script>
+  <script src="poop.js"></script>
+  <script src="gas.js"></script>
+  <script src="sound.js"></script>
+  <script src="orchestra.js"></script>
+  <script src="sketch.js"></script>
+</head>
+<body>
+
+  <header>
+    <a class="site-name" href="../../../index.html">Paul Triana</a>
+    <nav>
+      <a href="../../../index.html">Home</a>
+      <a href="../../index.html">Projects</a>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="../index.html">&larr; IAT 806</a>
+
+    <h1>Lab 10 — Smelly Creatures (vibe coded)</h1>
+
+    <p class="tagline">An AI-generated variant of <a href="../lab-10/index.html">my Lab 10</a>, just for fun.</p>
+
+    <!-- The canvas p5 creates gets placed right here. -->
+    <div id="sketch-holder"></div>
+
+    <h2>What is this</h2>
+    <p>
+      I made <a href="../lab-10/index.html">Lab 10</a>, then told an AI to go crazy with it. It wrote
+      the code, modelled and rendered the images in Blender, and picked the sounds. This is not my
+      lab submission. Turn your sound on.
+    </p>
+
+    <h2>Things to try</h2>
+    <ul>
+      <li><strong>Move the mouse:</strong> the creatures come to you, and the gas swirls around it.</li>
+      <li><strong>Click:</strong> scare them. Click the golden toilet to flush it.</li>
+      <li><strong>m:</strong> light a match. The gas is a real fluid simulation, and it burns.</li>
+      <li><strong>b:</strong> drop a can of beans.</li>
+      <li><strong>space:</strong> everybody farts.</li>
+      <li><strong>o:</strong> the orchestra plays <em>In the Hall of the Mountain King</em>. Stay until the end.</li>
+      <li><strong>n:</strong> night. <strong>r:</strong> new creatures. <strong>j:</strong> music. <strong>s:</strong> sound.</li>
+    </ul>
+
+    <p>
+      Music: &ldquo;Wacky Idlings&rdquo; by Fupi and &ldquo;Quirky Jazz&rdquo; by Spring Spring. All the
+      recordings are CC0, see the <a href="assets/sounds/CREDITS.txt">credits</a>.
+    </p>
+    <p>
+      Source code: <a href="https://github.com/DaoTwenty/IAT806-Lab10/tree/vibe-coding-fun">github.com/DaoTwenty/IAT806-Lab10, branch vibe-coding-fun</a>
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to IAT 806</a></p>
+  </footer>
+
+</body>
+</html>

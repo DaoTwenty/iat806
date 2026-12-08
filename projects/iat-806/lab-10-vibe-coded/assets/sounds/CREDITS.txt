@@ -1,0 +1,34 @@
+All of these are CC0 (public domain), from OpenGameArt.
+Converted to MP3, and some were cut or made loopable.
+
+music-day.mp3       "Wacky Idlings" by Fupi
+                    https://opengameart.org/content/wacky-idlings
+music-night.mp3     "Quirky Jazz" by Spring Spring (92 seconds of it)
+                    https://opengameart.org/content/quirky-jazz
+guts0-5.mp3         "Gastric Distress" by LFA
+                    https://opengameart.org/content/gastric-distress
+squeak0-3.mp3       "Squeak toy sounds" by bart
+                    https://opengameart.org/content/squeak-toy-sounds
+squish0-2.mp3       "Squish Sounds Effects" by EZduzziteh
+                    https://opengameart.org/content/squish-sounds-effects
+boom0-2.mp3         "25 CC0 bang / firework SFX" by rubberduck
+                    https://opengameart.org/content/25-cc0-bang-firework-sfx
+flush.mp3           "100 CC0 SFX" by rubberduck
+                    https://opengameart.org/content/100-cc0-sfx
+munch.mp3           "The Messy Feast" by Eldritch Grim
+                    https://opengameart.org/content/the-messy-feast
+match.mp3           "Catching fire" by themightyglider
+                    https://opengameart.org/content/catching-fire
+boing.mp3           "Boing" by Aeva
+                    https://opengameart.org/content/boing
+fanfare-*.mp3       "Happy and Sad Tuba Fanfare" by Trex0n
+                    https://opengameart.org/content/happy-and-sad-tuba-fanfare
+applause.mp3        "Applause in a large hall or church" by eXpl0it3r
+                    https://opengameart.org/content/applause-in-a-large-hall-or-church
+birds.mp3           "Ambient Bird Sounds" by isaiah658
+                    https://opengameart.org/content/ambient-bird-sounds
+crickets.mp3        "Crickets Ambient Noise - loopable" by Wolfgang_
+                    https://opengameart.org/content/crickets-ambient-noise-loopable
+
+The farts and the orchestra are not recordings. sound.js makes them.
+In the Hall of the Mountain King is by Edvard Grieg (1875), public domain.
