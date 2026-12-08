@@ -32,7 +32,7 @@
     <a class="back" href="../index.html">&larr; IAT 806</a>
 
     <h1>Final Project Midpoint 2 — Map to Music</h1>
-    <p class="tagline">Explore the whole planet from above and listen to it: the land makes the soundscape, and what you can see on it plays the notes.</p>
+    <p class="tagline">Explore the whole planet from above and listen to it: the land makes the soundscape, and what you can see on it plays the notes. Change the notes, and the land changes too.</p>
 
     <p><em>This prototype was brainstormed and built with AI to test the idea. It is not what the final project will be.</em></p>
 
@@ -54,6 +54,7 @@
       <li><strong>A map of the whole world</strong> that you can move and zoom, from satellite imagery.</li>
       <li><strong>The land is the soundscape.</strong> Water, forest, cities, height, cold and distance from the ground set the drones, textures and tempo, and they blend as you move.</li>
       <li><strong>What you see is the notes.</strong> A road or river is a phrase that follows its path, so one that climbs on the screen climbs in pitch. A lake, a round field or a city is a single note.</li>
+      <li><strong>The notes change the map.</strong> Press <strong>Edit notes</strong>. Click to add a note, and something that plays it appears on the map, like a lake, an island or a round field. Draw a line, and it becomes a road or a river. Delete a note, and what played it is erased from the land. Undo, or restore the map, at any time.</li>
     </ul>
 
     <h2>What changed since the <a href="../final-project-midpoint/index.html">first midpoint</a></h2>
@@ -61,7 +62,7 @@
       <li>The whole planet instead of three preset cities.</li>
       <li>An ambient soundscape instead of a drum and melody sequencer. The sound is made in Pure Data and runs in the browser with WebPd, so there is nothing to install.</li>
       <li>Notes come from shapes, roads and rivers instead of detected cars.</li>
-      <li>This version has no map editing with inpainting.</li>
+      <li>Map editing now starts from the notes and runs in the browser, with no server. New things are copied from real satellite imagery, from the same view or from a similar place on Earth, and blended in. A small AI inpainting model (MI-GAN) is only used to erase.</li>
       <li>A calmer look: clouds cover what has not loaded yet, and things only glow while they sound.</li>
     </ul>
 
@@ -72,6 +73,7 @@
       <li><strong>Balancing the sound.</strong> It went from too chaotic to too empty, with too much noise in between. Finding the right density is still by ear.</li>
       <li><strong>Sounds that fit the place.</strong> Birds were singing from space and in the Australian desert; sounds now depend on height and land.</li>
       <li><strong>Speed.</strong> Reading a new place can take up to a quarter of a second, so a note may come late. Only tested in Chrome so far.</li>
+      <li><strong>Inpainting without a prompt.</strong> The models that run in a browser only continue what is around a hole, so they cannot add a lake. That is why new things are copied instead. The first erase downloads about 33 MB and each one takes a few seconds; a long river leaves smudges, and coasts cannot be erased.</li>
     </ul>
 
     <h2>Code and credits</h2>
@@ -80,6 +82,7 @@
       Imagery: <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
       Land cover: &copy; ESA WorldCover project 2021, CC BY 4.0; Impact Observatory, Microsoft and Esri, CC BY 4.0.
       Roads, rivers and places: &copy; OpenStreetMap contributors, tiles by OpenFreeMap. Elevation: AWS Terrain Tiles.
+      Erasing: <a href="https://github.com/Picsart-AI-Research/MI-GAN">MI-GAN</a> by Picsart AI Research, with ONNX Runtime Web.
       Made with p5.js, Pure Data and WebPd.
     </p>
   </main>
