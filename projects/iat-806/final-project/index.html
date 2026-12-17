@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Final Project — Map to Music — Paul Triana</title>
+
+  <link rel="stylesheet" href="../../../style.css">
+  <script src="../../../theme.js"></script>
+  <style>
+    figure { margin: 1.5rem 0; }
+    figure img, figure video { width: 100%; height: auto; border-radius: 8px; display: block; }
+    figcaption { margin-top: 0.5rem; }
+    .open { display: inline-block; margin: 0.5rem 0 1rem; padding: 0.6rem 1.1rem; border-radius: 8px;
+            background: var(--accent); color: #fff; font-weight: 600; text-decoration: none; }
+    .open:hover { color: #fff; opacity: 0.9; }
+    .writeup p { text-align: justify; }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a class="site-name" href="../../../index.html">Paul Triana</a>
+    <nav>
+      <a href="../../../index.html">Home</a>
+      <a href="../../index.html">Projects</a>
+    </nav>
+  </header>
+
+  <main>
+    <a class="back" href="../index.html">&larr; IAT 806</a>
+
+    <h1>Final Project — Map to Music</h1>
+    <p class="tagline">Explore the whole planet from above and listen to it: the land makes the soundscape, and what you can see on it plays the notes. Change the notes, and the land changes too.</p>
+
+    <a class="open" href="demo/index.html" target="_blank" rel="noopener">Open the live demo &rarr;</a>
+
+    <figure>
+      <video controls preload="metadata" poster="preview.jpg">
+        <source src="video.mp4" type="video/mp4">
+      </video>
+      <figcaption>A short demo: exploring Vancouver and BC, adding and erasing notes off the coast of Greece and on the Tibetan Plateau, and the US Midwest.</figcaption>
+    </figure>
+
+    <h2>Abstract</h2>
+    <p class="writeup">
+      Map to Music turns a satellite map of the whole planet into an instrument. Pan and zoom anywhere,
+      and what's on the ground becomes the sound: water, forest, farmland, snow and elevation blend into
+      an ambient drone that shifts as you move. A line sweeps across the screen, and whatever it touches
+      (a lake, a field, a road, a river) turns into a note, pitched by where it sits on
+      screen and coloured by what it is.
+    </p>
+    <p class="writeup">
+      You can edit the map to change what plays. Click somewhere and a note appears as a real feature on
+      the land: an island, a field, a lake, whatever fits that spot. Draw a line and it becomes a
+      road or river. Click a shape to erase it and its note goes quiet. Or add a couple of notes yourself
+      and let a small model (ImprovRNN, via Magenta.js) continue the melody, dropping new things onto the
+      map to play what it came up with.
+    </p>
+    <p class="writeup">
+      It all runs in the browser, with no backend: the sound engine (originally built in Pure Data,
+      compiled to run in the browser with WebPd), reading the map, editing it, and erasing things
+      (MI-GAN) all happen client-side against public satellite and OpenStreetMap tiles. Built for IAT
+      806, where the rule was that AI could write the backend but I had to write the frontend (p5.js)
+      myself.
+    </p>
+
+    <h2>Where it is</h2>
+    <ul>
+      <li><strong>A map of the whole world</strong> that you can move and zoom, from satellite imagery.</li>
+      <li><strong>The land is the soundscape.</strong> Water, forest, cities, height, cold and distance from the ground set the drones, textures and tempo, and they blend as you move.</li>
+      <li><strong>What you see is the notes.</strong> A road or river is a phrase that follows its path, so one that climbs on the screen climbs in pitch. A lake, a round field or a town is a single note.</li>
+      <li><strong>The notes change the map.</strong> Press <strong>E</strong>. Click to add a note, and something that plays it appears on the map, like a lake, an island or a round field. Press <strong>D</strong> and click a glowing shape to erase it: fields, lakes and round irrigated circles can be erased; roads, coastlines and cities can't. <strong>U</strong> undoes, <strong>R</strong> restores the original map.</li>
+      <li><strong>A model composes with you.</strong> Add a note or two and press <strong>C</strong>. A small generative model (ImprovRNN, from Magenta) continues the melody in the map's key, and new islands, fields or lakes appear to play its answer. It runs in the browser.</li>
+      <li><strong>Saved places.</strong> Keys <strong>1</strong>&ndash;<strong>7</strong> jump to: Vancouver, round farms in Kansas, desert circles in Egypt, the sea off Greece, mountains and lakes in BC, lakes on the Tibetan Plateau, and Chicago and the Midwest.</li>
+    </ul>
+
+    <h2>What changed since the <a href="../final-project-midpoint-2/index.html">prototype</a></h2>
+    <ul>
+      <li>The frontend (map rendering, playhead, glow, note strip, buttons: everything on screen) was rewritten by hand in p5.js, per the assignment's AI-backend/hand-frontend rule. The backend engine is unchanged.</li>
+      <li>The engine itself was cleaned up: dead code removed and small modules with a single caller folded together (32 files down to 24), with no change in behaviour.</li>
+    </ul>
+
+    <h2>Difficulties</h2>
+    <ul>
+      <li><strong>Map data is not what you see.</strong> A shape or line is checked against the satellite image before it becomes a note, but it can still pick something that isn't obvious at a glance.</li>
+      <li><strong>Not everything clear in the image is in the map data,</strong> like round farms, which are found by looking at the image itself, but not all of them are caught.</li>
+      <li><strong>Balancing the sound</strong> between too chaotic and too empty is still done by ear, place by place.</li>
+      <li><strong>What can be erased is limited</strong> to things the engine can detect as a single shape: roads, coastlines and sprawling cities can't be, since they aren't clean, bounded regions the way a lake or a field is.</li>
+      <li><strong>A small music model.</strong> ImprovRNN was the quickest to run in a browser, but it writes one simple melody at a time and can get stuck on one note; when that happens, it's asked again.</li>
+    </ul>
+
+    <h2>Code and credits</h2>
+    <p>
+      Code: <a href="https://github.com/DaoTwenty/iat806/tree/main/projects/iat-806/final-project/demo">this project</a>.
+      Imagery: <a href="https://s2maps.eu">Sentinel-2 cloudless 2024</a> by EOX IT Services GmbH (contains modified Copernicus Sentinel data 2024), CC BY-NC-SA 4.0.
+      Land cover: &copy; ESA WorldCover project 2021, CC BY 4.0; Impact Observatory, Microsoft and Esri, CC BY 4.0.
+      Roads, rivers and places: &copy; OpenStreetMap contributors, tiles by OpenFreeMap. Elevation: AWS Terrain Tiles.
+      Erasing: <a href="https://github.com/Picsart-AI-Research/MI-GAN">MI-GAN</a> by Picsart AI Research, with ONNX Runtime Web. Melodies: ImprovRNN, with <a href="https://github.com/magenta/magenta-js">Magenta.js</a> by Google.
+      Made with p5.js, Pure Data and WebPd.
+    </p>
+  </main>
+
+  <footer>
+    <p><a href="../index.html">&larr; Back to IAT 806</a></p>
+  </footer>
+
+</body>
+</html>
