@@ -64,7 +64,7 @@
       partially used for backend development.
     </p>
 
-    <h2>Where it is</h2>
+    <h2>How it works</h2>
     <ul>
       <li><strong>A map of the whole world</strong> that you can move and zoom, from satellite imagery.</li>
       <li><strong>The land is the soundscape.</strong> Water, forest, cities, height, cold and distance from the ground set the drones, textures and tempo, and they blend as you move.</li>
@@ -72,21 +72,6 @@
       <li><strong>The notes change the map.</strong> Press <strong>E</strong>. Click to add a note, and something that plays it appears on the map, like a lake, an island or a round field. Press <strong>D</strong> and click a glowing shape to erase it: fields, lakes and round irrigated circles can be erased; roads, coastlines and cities can't. <strong>U</strong> undoes, <strong>R</strong> restores the original map.</li>
       <li><strong>A model composes with you.</strong> Add a note or two and press <strong>C</strong>. A small generative model (ImprovRNN, from Magenta) continues the melody in the map's key, and new islands, fields or lakes appear to play its answer. It runs in the browser.</li>
       <li><strong>Saved places.</strong> Keys <strong>1</strong>&ndash;<strong>7</strong> jump to: Vancouver, round farms in Kansas, desert circles in Egypt, the sea off Greece, mountains and lakes in BC, lakes on the Tibetan Plateau, and Chicago and the Midwest.</li>
-    </ul>
-
-    <h2>What changed since the <a href="../final-project-midpoint-2/index.html">prototype</a></h2>
-    <ul>
-      <li>The frontend (map rendering, playhead, glow, note strip, buttons: everything on screen) was rewritten by hand in p5.js, per the assignment's AI-backend/hand-frontend rule. The backend engine is unchanged.</li>
-      <li>The engine itself was cleaned up: dead code removed and small modules with a single caller folded together (32 files down to 24), with no change in behaviour.</li>
-    </ul>
-
-    <h2>Difficulties</h2>
-    <ul>
-      <li><strong>Map data is not what you see.</strong> A shape or line is checked against the satellite image before it becomes a note, but it can still pick something that isn't obvious at a glance.</li>
-      <li><strong>Not everything clear in the image is in the map data,</strong> like round farms, which are found by looking at the image itself, but not all of them are caught.</li>
-      <li><strong>Balancing the sound</strong> between too chaotic and too empty is still done by ear, place by place.</li>
-      <li><strong>What can be erased is limited</strong> to things the engine can detect as a single shape: roads, coastlines and sprawling cities can't be, since they aren't clean, bounded regions the way a lake or a field is.</li>
-      <li><strong>A small music model.</strong> ImprovRNN was the quickest to run in a browser, but it writes one simple melody at a time and can get stuck on one note; when that happens, it's asked again.</li>
     </ul>
 
     <h2>Code and credits</h2>
